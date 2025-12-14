@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loans - Library Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .loans-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    .loans-table th { background: #667eea; color: white; padding: 12px; text-align: left; }
+    .loans-table td { padding: 12px; border-bottom: 1px solid #ddd; }
+    .loans-table tr:hover { background: #f5f5f5; }
+    .status { padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    .status.active { background: #d4edda; color: #155724; }
+    .status.overdue { background: #f8d7da; color: #721c24; }
+    .status.returned { background: #d1ecf1; color: #0c5460; }
+    .btn-small { padding: 5px 10px; font-size: 12px; margin-right: 5px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    .btn-small:hover { background: #5568d3; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">📚 Library Management</div>
+      <ul class="nav-menu">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li><a href="members.html" class="nav-link">Members</a></li>
+        <li><a href="books.html" class="nav-link">Books</a></li>
+        <li><a href="loans.html" class="nav-link active">Loans</a></li>
+        <li><a href="employees.html" class="nav-link">Staff</a></li>
+        <li><a href="courses.html" class="nav-link">Courses</a></li>
+        <li><a href="activities.html" class="nav-link">Events</a></li>
+        <li><a href="contact.html" class="nav-link">Contact</a></li>
+        <li><a href="login.html" class="nav-link btn-login">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header>
+      <h1>📋 Loans Management</h1>
+      <p>Track and manage book loans</p>
+    </header>
+
+    <main>
+      <div style="margin: 20px 0;">
+        <input type="text" id="searchLoans" placeholder="Search by member name or book title..." onkeyup="filterLoans()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+        <div style="margin: 10px 0;">
+          <button class="btn" onclick="showActiveOnly()">Active Loans</button>
+          <button class="btn" onclick="showAllLoans()">All Loans</button>
+          <button class="btn" onclick="showOverdueOnly()">Overdue Only</button>
+          <button class="btn" onclick="createNewLoan()">+ New Loan</button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="loans-table" id="loansTable">
+          <thead>
+            <tr>
+              <th>Loan ID</th>
+              <th>Member Name</th>
+              <th>Book Title</th>
+              <th>Borrow Date</th>
+              <th>Due Date</th>
+              <th>Return Date</th>
+              <th>Status</th>
+              <th>Days Remaining</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>L001</td>
+              <td>Ahmed Hassan</td>
+              <td>JavaScript Mastery</td>
+              <td>2024-12-01</td>
+              <td>2024-12-15</td>
+              <td>-</td>
+              <td><span class="status overdue">OVERDUE</span></td>
+              <td style="color: red; font-weight: bold;">-14</td>
+              <td><button class="btn-small">Renew</button><button class="btn-small">Return</button></td>
+            </tr>
+            <tr>
+              <td>L002</td>
+              <td>Fatima Ali</td>
+              <td>The Great Gatsby</td>
+              <td>2024-12-05</td>
+              <td>2024-12-19</td>
+              <td>-</td>
+              <td><span class="status active">ACTIVE</span></td>
+              <td>5</td>
+              <td><button class="btn-small">Renew</button><button class="btn-small">Return</button></td>
+            </tr>
+            <tr>
+              <td>L003</td>
+              <td>Mohamed Ibrahim</td>
+              <td>Clean Code</td>
+              <td>2024-11-28</td>
+              <td>2024-12-12</td>
+              <td>2024-12-10</td>
+              <td><span class="status returned">RETURNED</span></td>
+              <td>-</td>
+              <td><button class="btn-small">View</button></td>
+            </tr>
+            <tr>
+              <td>L004</td>
+              <td>Layla Ahmed</td>
+              <td>Sapiens</td>
+              <td>2024-12-08</td>
+              <td>2024-12-22</td>
+              <td>-</td>
+              <td><span class="status active">ACTIVE</span></td>
+              <td>8</td>
+              <td><button class="btn-small">Renew</button><button class="btn-small">Return</button></td>
+            </tr>
+            <tr>
+              <td>L005</td>
+              <td>Khaled Samir</td>
+              <td>A Brief History of Time</td>
+              <td>2024-12-02</td>
+              <td>2024-12-16</td>
+              <td>2024-12-14</td>
+              <td><span class="status returned">RETURNED</span></td>
+              <td>-</td>
+              <td><button class="btn-small">View</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 Library Management System - Aswan Branch. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    function filterLoans() {
+      const input = document.getElementById("searchLoans").value.toLowerCase();
+      const table = document.getElementById("loansTable");
+      const rows = table.getElementsByTagName("tr");
+      for (let i = 1; i < rows.length; i++) {
+        const text = rows[i].textContent.toLowerCase();
+        rows[i].style.display = text.includes(input) ? "" : "none";
+      }
+    }
+    function showActiveOnly() { alert("Filter: Showing Active Loans only"); }
+    function showAllLoans() { alert("Showing all loans"); }
+    function showOverdueOnly() { alert("Filter: Showing Overdue Loans only"); }
+    function createNewLoan() { alert("Create New Loan Dialog - To be implemented"); }
+  </script>
+</body>
+</html>

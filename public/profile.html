@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Library System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/dashboard" class="logo">📚 Library System</a>
+      <ul class="nav-menu">
+        <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+        <li><a href="/books" class="nav-link">Books</a></li>
+        <li id="membersLink" style="display:none"><a href="/members" class="nav-link">Members</a></li>
+        <li id="employeesLink" style="display:none"><a href="/employees" class="nav-link">Employees</a></li>
+        <li id="loansLink" style="display:none"><a href="/loans" class="nav-link">Loans</a></li>
+        <li><a href="/profile" class="nav-link active">Profile</a></li>
+        <li><a href="#" class="nav-link" id="logoutBtn">Logout</a></li>
+      </ul>
+      <div class="user-info">
+        <span id="userName"></span>
+        <span id="userRole" class="badge"></span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header>
+      <h1>👤 My Profile</h1>
+      <p>Manage your account settings</p>
+    </header>
+
+    <main>
+      <div class="profile-container">
+        <div class="profile-sidebar">
+          <div class="profile-avatar">
+            <img id="profileImage" src="" alt="Profile" onerror="this.style.display='none'; document.getElementById('avatarPlaceholder').style.display='flex'">
+            <div id="avatarPlaceholder" class="avatar-placeholder">👤</div>
+          </div>
+          <form id="imageForm" class="upload-form">
+            <input type="file" id="imageInput" accept="image/*" hidden>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('imageInput').click()">
+              📷 Change Photo
+            </button>
+          </form>
+          <div class="profile-meta">
+            <p><strong>Role:</strong> <span id="roleDisplay"></span></p>
+            <p><strong>Member Since:</strong> <span id="joinDate"></span></p>
+          </div>
+        </div>
+
+        <div class="profile-main">
+          <form id="profileForm">
+            <div class="form-group">
+              <label for="full_name">Full Name</label>
+              <input type="text" id="full_name" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" placeholder="555-0100">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+            </div>
+            <div class="form-message" id="formMessage"></div>
+          </form>
+
+          <!-- Purchase History for Clients -->
+          <div id="purchaseHistory" class="section" style="margin-top: 40px;">
+            <h3>📚 My Purchase History</h3>
+            <div id="purchasesList" class="purchases-list"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let currentUser = null;
+
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/me');
+        const data = await res.json();
+        if (!data.success) {
+          window.location.href = '/login';
+          return;
+        }
+        currentUser = data.user;
+        document.getElementById('userName').textContent = currentUser.full_name;
+        document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+        document.getElementById('userRole').className = 'badge badge-' + currentUser.role;
+        
+        if (currentUser.role === 'admin') {
+          document.getElementById('membersLink').style.display = 'block';
+          document.getElementById('employeesLink').style.display = 'block';
+          document.getElementById('loansLink').style.display = 'block';
+        }
+        
+        loadProfile();
+        loadPurchases();
+      } catch (err) {
+        window.location.href = '/login';
+      }
+    }
+
+    async function loadProfile() {
+      document.getElementById('full_name').value = currentUser.full_name;
+      document.getElementById('email').value = currentUser.email;
+      document.getElementById('phone').value = currentUser.phone || '';
+      document.getElementById('roleDisplay').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+      document.getElementById('joinDate').textContent = 'Recently';
+      
+      if (currentUser.profile_image) {
+        document.getElementById('profileImage').src = currentUser.profile_image;
+        document.getElementById('profileImage').style.display = 'block';
+        document.getElementById('avatarPlaceholder').style.display = 'none';
+      }
+    }
+
+    async function loadPurchases() {
+      const res = await fetch('/api/purchases');
+      const purchases = await res.json();
+      const container = document.getElementById('purchasesList');
+      
+      if (purchases.length === 0) {
+        container.innerHTML = '<p class="empty-state">No purchases yet. <a href="/books">Browse our books</a></p>';
+        return;
+      }
+      
+      container.innerHTML = purchases.map(p => `
+        <div class="purchase-item">
+          <div class="purchase-info">
+            <h4>${p.title}</h4>
+            <p>by ${p.author}</p>
+          </div>
+          <div class="purchase-meta">
+            <span class="price">$${(p.price || 0).toFixed(2)}</span>
+            <span class="date">${new Date(p.purchase_date).toLocaleDateString()}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('formMessage');
+      
+      const profileData = {
+        full_name: document.getElementById('full_name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value
+      };
+
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profileData)
+        });
+        
+        if (res.ok) {
+          msg.textContent = 'Profile updated successfully!';
+          msg.className = 'form-message success';
+        } else {
+          msg.textContent = 'Error updating profile';
+          msg.className = 'form-message error';
+        }
+      } catch (err) {
+        msg.textContent = 'Connection error';
+        msg.className = 'form-message error';
+      }
+    });
+
+    document.getElementById('imageInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      try {
+        const res = await fetch('/api/profile/image', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          document.getElementById('profileImage').src = data.image;
+          document.getElementById('profileImage').style.display = 'block';
+          document.getElementById('avatarPlaceholder').style.display = 'none';
+        }
+      } catch (err) {
+        alert('Error uploading image');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>

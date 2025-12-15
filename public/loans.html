@@ -3,152 +3,243 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Loans - Library Management</title>
+  <title>Loans - Library System</title>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    .loans-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-    .loans-table th { background: #667eea; color: white; padding: 12px; text-align: left; }
-    .loans-table td { padding: 12px; border-bottom: 1px solid #ddd; }
-    .loans-table tr:hover { background: #f5f5f5; }
-    .status { padding: 4px 8px; border-radius: 4px; font-size: 12px; }
-    .status.active { background: #d4edda; color: #155724; }
-    .status.overdue { background: #f8d7da; color: #721c24; }
-    .status.returned { background: #d1ecf1; color: #0c5460; }
-    .btn-small { padding: 5px 10px; font-size: 12px; margin-right: 5px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; }
-    .btn-small:hover { background: #5568d3; }
-  </style>
 </head>
 <body>
   <nav class="navbar">
     <div class="nav-container">
-      <div class="logo">📚 Library Management</div>
+      <a href="/dashboard" class="logo">📚 Library System</a>
       <ul class="nav-menu">
-        <li><a href="index.html" class="nav-link">Home</a></li>
-        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
-        <li><a href="members.html" class="nav-link">Members</a></li>
-        <li><a href="books.html" class="nav-link">Books</a></li>
-        <li><a href="loans.html" class="nav-link active">Loans</a></li>
-        <li><a href="employees.html" class="nav-link">Staff</a></li>
-        <li><a href="courses.html" class="nav-link">Courses</a></li>
-        <li><a href="activities.html" class="nav-link">Events</a></li>
-        <li><a href="contact.html" class="nav-link">Contact</a></li>
-        <li><a href="login.html" class="nav-link btn-login">Login</a></li>
+        <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+        <li><a href="/books" class="nav-link">Books</a></li>
+        <li><a href="/members" class="nav-link">Members</a></li>
+        <li><a href="/employees" class="nav-link">Employees</a></li>
+        <li><a href="/loans" class="nav-link active">Loans</a></li>
+        <li><a href="/profile" class="nav-link">Profile</a></li>
+        <li><a href="#" class="nav-link" id="logoutBtn">Logout</a></li>
       </ul>
+      <div class="user-info">
+        <span id="userName"></span>
+        <span id="userRole" class="badge"></span>
+      </div>
     </div>
   </nav>
 
   <div class="container">
     <header>
       <h1>📋 Loans Management</h1>
-      <p>Track and manage book loans</p>
+      <p>Track book borrowing and returns (Admin Only)</p>
     </header>
 
     <main>
-      <div style="margin: 20px 0;">
-        <input type="text" id="searchLoans" placeholder="Search by member name or book title..." onkeyup="filterLoans()" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
-        <div style="margin: 10px 0;">
-          <button class="btn" onclick="showActiveOnly()">Active Loans</button>
-          <button class="btn" onclick="showAllLoans()">All Loans</button>
-          <button class="btn" onclick="showOverdueOnly()">Overdue Only</button>
-          <button class="btn" onclick="createNewLoan()">+ New Loan</button>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="showAddModal()">➕ New Loan</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="mini-stat">
+          <span class="mini-stat-icon">📚</span>
+          <div>
+            <h4 id="activeLoans">0</h4>
+            <p>Active Loans</p>
+          </div>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-icon">✅</span>
+          <div>
+            <h4 id="returnedLoans">0</h4>
+            <p>Returned</p>
+          </div>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-icon">⚠️</span>
+          <div>
+            <h4 id="overdueLoans">0</h4>
+            <p>Overdue</p>
+          </div>
         </div>
       </div>
 
-      <div style="overflow-x: auto;">
-        <table class="loans-table" id="loansTable">
+      <div class="table-container">
+        <table class="data-table">
           <thead>
             <tr>
               <th>Loan ID</th>
-              <th>Member Name</th>
-              <th>Book Title</th>
-              <th>Borrow Date</th>
-              <th>Due Date</th>
-              <th>Return Date</th>
+              <th>Member</th>
+              <th>Handled By</th>
+              <th>Loan Date</th>
+              <th>Borrow Type</th>
               <th>Status</th>
-              <th>Days Remaining</th>
+              <th>Renewals</th>
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>L001</td>
-              <td>Ahmed Hassan</td>
-              <td>JavaScript Mastery</td>
-              <td>2024-12-01</td>
-              <td>2024-12-15</td>
-              <td>-</td>
-              <td><span class="status overdue">OVERDUE</span></td>
-              <td style="color: red; font-weight: bold;">-14</td>
-              <td><button class="btn-small">Renew</button><button class="btn-small">Return</button></td>
-            </tr>
-            <tr>
-              <td>L002</td>
-              <td>Fatima Ali</td>
-              <td>The Great Gatsby</td>
-              <td>2024-12-05</td>
-              <td>2024-12-19</td>
-              <td>-</td>
-              <td><span class="status active">ACTIVE</span></td>
-              <td>5</td>
-              <td><button class="btn-small">Renew</button><button class="btn-small">Return</button></td>
-            </tr>
-            <tr>
-              <td>L003</td>
-              <td>Mohamed Ibrahim</td>
-              <td>Clean Code</td>
-              <td>2024-11-28</td>
-              <td>2024-12-12</td>
-              <td>2024-12-10</td>
-              <td><span class="status returned">RETURNED</span></td>
-              <td>-</td>
-              <td><button class="btn-small">View</button></td>
-            </tr>
-            <tr>
-              <td>L004</td>
-              <td>Layla Ahmed</td>
-              <td>Sapiens</td>
-              <td>2024-12-08</td>
-              <td>2024-12-22</td>
-              <td>-</td>
-              <td><span class="status active">ACTIVE</span></td>
-              <td>8</td>
-              <td><button class="btn-small">Renew</button><button class="btn-small">Return</button></td>
-            </tr>
-            <tr>
-              <td>L005</td>
-              <td>Khaled Samir</td>
-              <td>A Brief History of Time</td>
-              <td>2024-12-02</td>
-              <td>2024-12-16</td>
-              <td>2024-12-14</td>
-              <td><span class="status returned">RETURNED</span></td>
-              <td>-</td>
-              <td><button class="btn-small">View</button></td>
-            </tr>
-          </tbody>
+          <tbody id="loansTable"></tbody>
         </table>
       </div>
     </main>
+  </div>
 
-    <footer>
-      <p>&copy; 2025 Library Management System - Aswan Branch. All rights reserved.</p>
-    </footer>
+  <!-- New Loan Modal -->
+  <div id="loanModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create New Loan</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="loanForm">
+        <div class="form-group">
+          <label for="member_id">Member ID *</label>
+          <input type="number" id="member_id" required min="1">
+        </div>
+        <div class="form-group">
+          <label for="employee_id">Employee ID</label>
+          <input type="number" id="employee_id" min="1" value="1">
+        </div>
+        <div class="form-group">
+          <label for="borrow_type">Borrow Type</label>
+          <select id="borrow_type">
+            <option value="Out-Borrow">Out-Borrow (Take Home)</option>
+            <option value="InLibrary">In-Library (Read Here)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="handled_by">Handled By</label>
+          <input type="text" id="handled_by" placeholder="Staff name">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Loan</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
-    function filterLoans() {
-      const input = document.getElementById("searchLoans").value.toLowerCase();
-      const table = document.getElementById("loansTable");
-      const rows = table.getElementsByTagName("tr");
-      for (let i = 1; i < rows.length; i++) {
-        const text = rows[i].textContent.toLowerCase();
-        rows[i].style.display = text.includes(input) ? "" : "none";
+    let currentUser = null;
+    let allLoans = [];
+
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/me');
+        const data = await res.json();
+        if (!data.success) {
+          window.location.href = '/login';
+          return;
+        }
+        currentUser = data.user;
+        
+        if (currentUser.role !== 'admin') {
+          window.location.href = '/dashboard';
+          return;
+        }
+        
+        document.getElementById('userName').textContent = currentUser.full_name;
+        document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+        document.getElementById('userRole').className = 'badge badge-' + currentUser.role;
+        
+        loadLoans();
+      } catch (err) {
+        window.location.href = '/login';
       }
     }
-    function showActiveOnly() { alert("Filter: Showing Active Loans only"); }
-    function showAllLoans() { alert("Showing all loans"); }
-    function showOverdueOnly() { alert("Filter: Showing Overdue Loans only"); }
-    function createNewLoan() { alert("Create New Loan Dialog - To be implemented"); }
+
+    async function loadLoans() {
+      const res = await fetch('/api/loans');
+      allLoans = await res.json();
+      renderLoans(allLoans);
+      updateStats();
+    }
+
+    function updateStats() {
+      const active = allLoans.filter(l => l.status === 'Active').length;
+      const returned = allLoans.filter(l => l.status === 'Returned').length;
+      const overdue = allLoans.filter(l => l.status === 'Overdue').length;
+      
+      document.getElementById('activeLoans').textContent = active;
+      document.getElementById('returnedLoans').textContent = returned;
+      document.getElementById('overdueLoans').textContent = overdue;
+    }
+
+    function renderLoans(loans) {
+      const tbody = document.getElementById('loansTable');
+      if (loans.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No loans found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = loans.map(l => `
+        <tr>
+          <td><strong>#${l.id}</strong></td>
+          <td>${l.member_name || 'Unknown'}</td>
+          <td>${l.handled_by || '-'}</td>
+          <td>${l.loan_date ? new Date(l.loan_date).toLocaleDateString() : '-'}</td>
+          <td><span class="badge badge-${l.borrow_type === 'Out-Borrow' ? 'premium' : 'standard'}">${l.borrow_type || '-'}</span></td>
+          <td><span class="status status-${l.status === 'Active' ? 'active' : l.status === 'Returned' ? 'inactive' : 'suspended'}">${l.status}</span></td>
+          <td>${l.renew_count || 0}</td>
+          <td class="actions">
+            ${l.status === 'Active' ? `
+              <button class="btn btn-sm btn-success" onclick="returnLoan(${l.id})">📥 Return</button>
+            ` : `
+              <span class="text-muted">Completed</span>
+            `}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddModal() {
+      document.getElementById('loanForm').reset();
+      document.getElementById('loanModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('loanModal').classList.remove('active');
+    }
+
+    document.getElementById('loanForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const loanData = {
+        member_id: parseInt(document.getElementById('member_id').value),
+        employee_id: parseInt(document.getElementById('employee_id').value) || 1,
+        borrow_type: document.getElementById('borrow_type').value,
+        handled_by: document.getElementById('handled_by').value || 'Admin'
+      };
+
+      const res = await fetch('/api/loans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(loanData)
+      });
+
+      if (res.ok) {
+        closeModal();
+        loadLoans();
+      } else {
+        const data = await res.json();
+        alert(data.message || 'Error creating loan');
+      }
+    });
+
+    async function returnLoan(id) {
+      if (!confirm('Mark this loan as returned?')) return;
+      
+      const res = await fetch(`/api/loans/${id}/return`, { method: 'PUT' });
+      if (res.ok) {
+        loadLoans();
+      } else {
+        alert('Error returning loan');
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    });
+
+    checkAuth();
   </script>
 </body>
 </html>

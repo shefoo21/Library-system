@@ -3,77 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - Web Project</title>
-  <link rel="stylesheet" href="css/login.css">
+  <title>Login - Library System</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  <div class="login-container">
-    <div class="login-box">
-      <div class="login-header">
-        <h1>Welcome Back</h1>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-box">
+      <div class="auth-header">
+        <h1>📚 Library System</h1>
         <p>Sign in to your account</p>
       </div>
 
-      <form id="loginForm" class="login-form">
+      <form id="loginForm" class="auth-form">
         <div class="form-group">
           <label for="email">Email Address</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="you@example.com"
-            required
-          >
-          <span class="error-message" id="emailError"></span>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required>
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
-          <div class="password-container">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="••••••••"
-              required
-            >
-            <button
-              type="button"
-              class="toggle-password"
-              id="togglePassword"
-              aria-label="Toggle password visibility"
-            >
-              <span>👁️</span>
-            </button>
-          </div>
-          <span class="error-message" id="passwordError"></span>
+          <input type="password" id="password" name="password" placeholder="••••••••" required>
         </div>
 
-        <div class="form-group remember-group">
-          <label class="checkbox">
-            <input type="checkbox" id="remember" name="remember">
-            <span>Remember me</span>
-          </label>
-          <a href="#" class="forgot-password">Forgot password?</a>
-        </div>
-
-        <button type="submit" class="login-btn">Sign In</button>
-
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
         <div class="form-message" id="formMessage"></div>
       </form>
 
-      <div class="login-footer">
-        <p>Don't have an account? <a href="#signup">Sign up here</a></p>
+      <div class="auth-footer">
+        <p>Don't have an account? <a href="/register">Sign up here</a></p>
       </div>
-    </div>
-
-    <div class="login-background">
-      <div class="circle circle-1"></div>
-      <div class="circle circle-2"></div>
-      <div class="circle circle-3"></div>
     </div>
   </div>
 
-  <script src="js/login.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('formMessage');
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/dashboard';
+        } else {
+          msg.textContent = data.message;
+          msg.className = 'form-message error';
+        }
+      } catch (err) {
+        msg.textContent = 'Connection error';
+        msg.className = 'form-message error';
+      }
+    });
+  </script>
 </body>
 </html>

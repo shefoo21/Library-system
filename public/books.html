@@ -3,153 +3,626 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Books - Library Management</title>
+  <title>Books - Library System</title>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }
-    .book-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
-    .book-card:hover { transform: translateY(-5px); }
-    .book-cover { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 250px; display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; }
-    .book-info { padding: 15px; }
-    .book-info h3 { margin: 0 0 5px; font-size: 14px; }
-    .book-info p { margin: 5px 0; font-size: 12px; color: #666; }
-    .availability { padding: 8px; text-align: center; font-size: 12px; font-weight: bold; background: #d4edda; color: #155724; }
-    .availability.unavailable { background: #f8d7da; color: #721c24; }
-    .btn-borrow { width: 100%; padding: 8px; background: #667eea; color: white; border: none; cursor: pointer; font-size: 12px; }
-    .btn-borrow:hover { background: #5568d3; }
-  </style>
 </head>
 <body>
   <nav class="navbar">
     <div class="nav-container">
-      <div class="logo">📚 Library Management</div>
+      <a href="/dashboard" class="logo">📚 Library System</a>
       <ul class="nav-menu">
-        <li><a href="index.html" class="nav-link">Home</a></li>
-        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
-        <li><a href="members.html" class="nav-link">Members</a></li>
-        <li><a href="books.html" class="nav-link active">Books</a></li>
-        <li><a href="loans.html" class="nav-link">Loans</a></li>
-        <li><a href="employees.html" class="nav-link">Staff</a></li>
-        <li><a href="courses.html" class="nav-link">Courses</a></li>
-        <li><a href="activities.html" class="nav-link">Events</a></li>
-        <li><a href="contact.html" class="nav-link">Contact</a></li>
-        <li><a href="login.html" class="nav-link btn-login">Login</a></li>
+        <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+        <li><a href="/books" class="nav-link active">Books</a></li>
+        <li id="membersLink" style="display:none"><a href="/members" class="nav-link">Members</a></li>
+        <li id="employeesLink" style="display:none"><a href="/employees" class="nav-link">Employees</a></li>
+        <li id="loansLink" style="display:none"><a href="/loans" class="nav-link">Loans</a></li>
+        <li><a href="/profile" class="nav-link">Profile</a></li>
+        <li><a href="#" class="nav-link" id="logoutBtn">Logout</a></li>
       </ul>
+      <div class="user-info">
+        <span id="userName"></span>
+        <span id="userRole" class="badge"></span>
+      </div>
     </div>
   </nav>
 
   <div class="container">
     <header>
-      <h1>📖 Books Catalog</h1>
-      <p>Browse and manage our collection</p>
+      <h1>📖 Books Collection</h1>
+      <p>Browse and manage library books</p>
     </header>
 
     <main>
-      <div style="margin: 20px 0; display: flex; gap: 10px;">
-        <input type="text" id="searchBooks" placeholder="Search books..." onkeyup="filterBooks()" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-        <select id="categoryFilter" onchange="filterBooks()" style="padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-          <option value="">All Categories</option>
-          <option value="Fiction">Fiction</option>
-          <option value="Science">Science</option>
-          <option value="History">History</option>
-          <option value="Technology">Technology</option>
-        </select>
-        <button class="btn" onclick="addNewBook()">+ Add Book</button>
+      <div class="toolbar admin-only" style="display:none">
+        <button class="btn btn-primary" onclick="showAddModal()">➕ Add New Book</button>
       </div>
 
-      <div class="books-grid" id="booksGrid">
-        <div class="book-card">
-          <div class="book-cover">📗</div>
-          <div class="book-info">
-            <h3>Introduction to JavaScript</h3>
-            <p><strong>Author:</strong> Kyle Simpson</p>
-            <p><strong>Category:</strong> Technology</p>
-            <p><strong>ISBN:</strong> 978-1491927281</p>
-          </div>
-          <div class="availability">5 Available</div>
-          <button class="btn-borrow">Borrow Now</button>
-        </div>
-
-        <div class="book-card">
-          <div class="book-cover">📕</div>
-          <div class="book-info">
-            <h3>The Great Gatsby</h3>
-            <p><strong>Author:</strong> F. Scott Fitzgerald</p>
-            <p><strong>Category:</strong> Fiction</p>
-            <p><strong>ISBN:</strong> 978-0-7432-7356-5</p>
-          </div>
-          <div class="availability">3 Available</div>
-          <button class="btn-borrow">Borrow Now</button>
-        </div>
-
-        <div class="book-card">
-          <div class="book-cover">📘</div>
-          <div class="book-info">
-            <h3>A Brief History of Time</h3>
-            <p><strong>Author:</strong> Stephen Hawking</p>
-            <p><strong>Category:</strong> Science</p>
-            <p><strong>ISBN:</strong> 978-0553380163</p>
-          </div>
-          <div class="availability unavailable">0 Available</div>
-          <button class="btn-borrow" disabled>Out of Stock</button>
-        </div>
-
-        <div class="book-card">
-          <div class="book-cover">📙</div>
-          <div class="book-info">
-            <h3>Sapiens</h3>
-            <p><strong>Author:</strong> Yuval Noah Harari</p>
-            <p><strong>Category:</strong> History</p>
-            <p><strong>ISBN:</strong> 978-0062316097</p>
-          </div>
-          <div class="availability">8 Available</div>
-          <button class="btn-borrow">Borrow Now</button>
-        </div>
-
-        <div class="book-card">
-          <div class="book-cover">📕</div>
-          <div class="book-info">
-            <h3>Clean Code</h3>
-            <p><strong>Author:</strong> Robert C. Martin</p>
-            <p><strong>Category:</strong> Technology</p>
-            <p><strong>ISBN:</strong> 978-0132350884</p>
-          </div>
-          <div class="availability">2 Available</div>
-          <button class="btn-borrow">Borrow Now</button>
-        </div>
-
-        <div class="book-card">
-          <div class="book-cover">📗</div>
-          <div class="book-info">
-            <h3>To Kill a Mockingbird</h3>
-            <p><strong>Author:</strong> Harper Lee</p>
-            <p><strong>Category:</strong> Fiction</p>
-            <p><strong>ISBN:</strong> 978-0061120084</p>
-          </div>
-          <div class="availability">6 Available</div>
-          <button class="btn-borrow">Borrow Now</button>
-        </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search books by title or author..." oninput="filterBooks()">
       </div>
+
+      <div id="booksGrid" class="books-grid"></div>
     </main>
+  </div>
 
-    <footer>
-      <p>&copy; 2025 Library Management System - Aswan Branch. All rights reserved.</p>
-    </footer>
+  <!-- Add/Edit Book Modal -->
+  <div id="bookModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Book</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="bookForm">
+        <input type="hidden" id="bookId">
+        <div class="form-group">
+          <label for="title">Title *</label>
+          <input type="text" id="title" required>
+        </div>
+        <div class="form-group">
+          <label for="author">Publisher/Author *</label>
+          <input type="text" id="author" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="isbn">ISBN</label>
+            <input type="text" id="isbn">
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="">Select Category</option>
+              <option value="Fiction">Fiction</option>
+              <option value="Non-Fiction">Non-Fiction</option>
+              <option value="Science">Science</option>
+              <option value="History">History</option>
+              <option value="Biography">Biography</option>
+              <option value="Technology">Technology</option>
+              <option value="Art">Art</option>
+              <option value="Children">Children</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price ($)</label>
+            <input type="number" id="price" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label for="pages">Pages</label>
+            <input type="number" id="pages" min="1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="language">Language</label>
+            <input type="text" id="language" value="English">
+          </div>
+          <div class="form-group">
+            <label for="year">Publishing Year</label>
+            <input type="number" id="year" min="1800" max="2025">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Purchase Modal - Realistic Shopping Experience -->
+  <div id="purchaseModal" class="modal">
+    <div class="modal-content purchase-modal">
+      <div class="modal-header">
+        <h2>🛒 Complete Your Purchase</h2>
+        <button class="close-btn" onclick="closePurchaseModal()">&times;</button>
+      </div>
+      
+      <!-- Step 1: Book Summary -->
+      <div id="purchaseStep1" class="purchase-step">
+        <div class="purchase-book-summary">
+          <div class="purchase-book-cover">📕</div>
+          <div class="purchase-book-info">
+            <h3 id="purchaseBookTitle"></h3>
+            <p id="purchaseBookAuthor"></p>
+            <p class="purchase-price" id="purchaseBookPrice"></p>
+          </div>
+        </div>
+        
+        <div class="purchase-details">
+          <div class="purchase-row">
+            <span>Book Price</span>
+            <span id="itemPrice">$0.00</span>
+          </div>
+          <div class="purchase-row">
+            <span>Tax (10%)</span>
+            <span id="taxAmount">$0.00</span>
+          </div>
+          <div class="purchase-row total">
+            <span>Total</span>
+            <span id="totalAmount">$0.00</span>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary btn-block" onclick="proceedToPayment()">
+          Proceed to Payment →
+        </button>
+      </div>
+      
+      <!-- Step 2: Payment -->
+      <div id="purchaseStep2" class="purchase-step" style="display:none">
+        <div class="payment-methods">
+          <h4>Select Payment Method</h4>
+          <div class="payment-options">
+            <label class="payment-option selected">
+              <input type="radio" name="payment" value="card" checked>
+              <div class="payment-card">
+                <span class="payment-icon">💳</span>
+                <span>Credit Card</span>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="paypal">
+              <div class="payment-card">
+                <span class="payment-icon">🅿️</span>
+                <span>PayPal</span>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="cash">
+              <div class="payment-card">
+                <span class="payment-icon">💵</span>
+                <span>Cash</span>
+              </div>
+            </label>
+          </div>
+        </div>
+        
+        <div class="card-form" id="cardForm">
+          <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNumber">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry Date</label>
+              <input type="text" placeholder="MM/YY" maxlength="5" id="cardExpiry">
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="text" placeholder="123" maxlength="3" id="cardCvv">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Cardholder Name</label>
+            <input type="text" placeholder="John Doe" id="cardName">
+          </div>
+        </div>
+        
+        <div class="purchase-actions">
+          <button class="btn btn-secondary" onclick="backToSummary()">← Back</button>
+          <button class="btn btn-success" onclick="completePurchase()">
+            💳 Pay <span id="payAmount">$0.00</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Step 3: Success -->
+      <div id="purchaseStep3" class="purchase-step" style="display:none">
+        <div class="purchase-success">
+          <div class="success-animation">
+            <div class="checkmark">✓</div>
+          </div>
+          <h3>Purchase Successful!</h3>
+          <p>Thank you for your purchase. Your book is now ready.</p>
+          <p class="receipt-number">Receipt #<span id="receiptNumber"></span></p>
+          
+          <div class="success-actions">
+            <button class="btn btn-primary" onclick="leaveReview()">⭐ Leave a Review</button>
+            <button class="btn btn-secondary" onclick="closePurchaseModal()">Continue Shopping</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Loading Overlay -->
+      <div id="purchaseLoading" class="purchase-loading" style="display:none">
+        <div class="spinner"></div>
+        <p>Processing your payment...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book Details & Review Modal -->
+  <div id="detailsModal" class="modal">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2 id="detailsTitle">Book Details</h2>
+        <button class="close-btn" onclick="closeDetailsModal()">&times;</button>
+      </div>
+      <div class="book-details-container">
+        <div class="book-details-cover">
+          <div class="big-book-icon">📚</div>
+        </div>
+        <div class="book-details-info" id="bookDetails"></div>
+      </div>
+      
+      <div id="reviewsSection">
+        <h3>📝 Customer Reviews</h3>
+        <div id="reviewsList"></div>
+        
+        <div id="addReviewForm" style="display:none">
+          <h4>Write Your Review</h4>
+          <div class="form-group">
+            <label>Your Rating</label>
+            <div class="star-rating-input" id="starRating">
+              <span data-rating="1">★</span>
+              <span data-rating="2">★</span>
+              <span data-rating="3">★</span>
+              <span data-rating="4">★</span>
+              <span data-rating="5">★</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Your Review</label>
+            <textarea id="reviewComment" placeholder="Share your thoughts about this book..." rows="4"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+        </div>
+        
+        <div id="purchasePrompt" class="purchase-prompt" style="display:none">
+          <p>📖 Purchase this book to leave a review!</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    function filterBooks() {
-      const searchTerm = document.getElementById("searchBooks").value.toLowerCase();
-      const categoryFilter = document.getElementById("categoryFilter").value;
-      const cards = document.querySelectorAll(".book-card");
-      cards.forEach(card => {
-        const text = card.textContent.toLowerCase();
-        const category = card.textContent.includes(categoryFilter) || !categoryFilter;
-        const matches = text.includes(searchTerm);
-        card.style.display = (matches && category) ? "" : "none";
-      });
+    let currentUser = null;
+    let allBooks = [];
+    let selectedRating = 0;
+    let currentBookId = null;
+    let currentBookData = null;
+
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/me');
+        const data = await res.json();
+        if (!data.success) {
+          window.location.href = '/login';
+          return;
+        }
+        currentUser = data.user;
+        document.getElementById('userName').textContent = currentUser.full_name;
+        document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+        document.getElementById('userRole').className = 'badge badge-' + currentUser.role;
+        
+        if (currentUser.role === 'admin') {
+          document.getElementById('membersLink').style.display = 'block';
+          document.getElementById('employeesLink').style.display = 'block';
+          document.getElementById('loansLink').style.display = 'block';
+          document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'flex');
+        }
+        
+        loadBooks();
+      } catch (err) {
+        window.location.href = '/login';
+      }
     }
-    function addNewBook() { alert("Add New Book Dialog - To be implemented"); }
+
+    async function loadBooks() {
+      const res = await fetch('/api/books');
+      allBooks = await res.json();
+      renderBooks(allBooks);
+    }
+
+    function renderBooks(books) {
+      const container = document.getElementById('booksGrid');
+      if (books.length === 0) {
+        container.innerHTML = '<p class="empty-state">No books found</p>';
+        return;
+      }
+      
+      container.innerHTML = books.map(book => `
+        <div class="book-card">
+          <div class="book-cover">
+            <span class="book-emoji">📕</span>
+            ${book.status === 'Borrowed' ? '<span class="status-badge borrowed">Borrowed</span>' : '<span class="status-badge available">Available</span>'}
+          </div>
+          <div class="book-info">
+            <h3>${book.title}</h3>
+            <p class="author">by ${book.author || 'Unknown'}</p>
+            <p class="category">${book.category || 'General'}</p>
+            <p class="price">$${(book.price || 0).toFixed(2)}</p>
+            <p class="meta">${book.language || 'English'} • ${book.year || 'N/A'}</p>
+          </div>
+          <div class="book-actions">
+            ${currentUser.role === 'admin' ? `
+              <button class="btn btn-sm btn-secondary" onclick="editBook(${book.id})">✏️ Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteBook(${book.id})">🗑️ Delete</button>
+            ` : `
+              <button class="btn btn-sm btn-primary" onclick="viewBook(${book.id})">View Details</button>
+              <button class="btn btn-sm btn-success ${book.status === 'Borrowed' ? 'disabled' : ''}" 
+                      onclick="buyBook(${book.id})" ${book.status === 'Borrowed' ? 'disabled' : ''}>
+                🛒 ${book.status === 'Borrowed' ? 'Sold Out' : 'Buy Now'}
+              </button>
+            `}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterBooks() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allBooks.filter(b => 
+        b.title.toLowerCase().includes(query) || 
+        (b.author && b.author.toLowerCase().includes(query))
+      );
+      renderBooks(filtered);
+    }
+
+    // Admin Functions
+    function showAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add New Book';
+      document.getElementById('bookForm').reset();
+      document.getElementById('bookId').value = '';
+      document.getElementById('bookModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('bookModal').classList.remove('active');
+    }
+
+    async function editBook(id) {
+      const book = allBooks.find(b => b.id === id);
+      if (!book) return;
+      
+      document.getElementById('modalTitle').textContent = 'Edit Book';
+      document.getElementById('bookId').value = book.id;
+      document.getElementById('title').value = book.title;
+      document.getElementById('author').value = book.author || '';
+      document.getElementById('isbn').value = book.isbn || '';
+      document.getElementById('category').value = book.category || '';
+      document.getElementById('price').value = book.price || 0;
+      document.getElementById('pages').value = book.pages || '';
+      document.getElementById('language').value = book.language || 'English';
+      document.getElementById('year').value = book.year || '';
+      document.getElementById('description').value = book.description || '';
+      
+      document.getElementById('bookModal').classList.add('active');
+    }
+
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bookId = document.getElementById('bookId').value;
+      const bookData = {
+        title: document.getElementById('title').value,
+        author: document.getElementById('author').value,
+        isbn: document.getElementById('isbn').value,
+        category: document.getElementById('category').value,
+        price: parseFloat(document.getElementById('price').value) || 0,
+        pages: parseInt(document.getElementById('pages').value) || null,
+        language: document.getElementById('language').value,
+        year: parseInt(document.getElementById('year').value) || null,
+        description: document.getElementById('description').value
+      };
+
+      const url = bookId ? `/api/books/${bookId}` : '/api/books';
+      const method = bookId ? 'PUT' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookData)
+      });
+
+      if (res.ok) {
+        closeModal();
+        loadBooks();
+      } else {
+        alert('Error saving book');
+      }
+    });
+
+    async function deleteBook(id) {
+      if (!confirm('Are you sure you want to delete this book?')) return;
+      await fetch(`/api/books/${id}`, { method: 'DELETE' });
+      loadBooks();
+    }
+
+    // Purchase Flow
+    function buyBook(id) {
+      const book = allBooks.find(b => b.id === id);
+      if (!book || book.status === 'Borrowed') return;
+      
+      currentBookId = id;
+      currentBookData = book;
+      
+      // Populate purchase modal
+      document.getElementById('purchaseBookTitle').textContent = book.title;
+      document.getElementById('purchaseBookAuthor').textContent = 'by ' + (book.author || 'Unknown');
+      
+      const price = book.price || 0;
+      const tax = price * 0.1;
+      const total = price + tax;
+      
+      document.getElementById('purchaseBookPrice').textContent = '$' + price.toFixed(2);
+      document.getElementById('itemPrice').textContent = '$' + price.toFixed(2);
+      document.getElementById('taxAmount').textContent = '$' + tax.toFixed(2);
+      document.getElementById('totalAmount').textContent = '$' + total.toFixed(2);
+      document.getElementById('payAmount').textContent = '$' + total.toFixed(2);
+      
+      // Reset to step 1
+      document.getElementById('purchaseStep1').style.display = 'block';
+      document.getElementById('purchaseStep2').style.display = 'none';
+      document.getElementById('purchaseStep3').style.display = 'none';
+      document.getElementById('purchaseLoading').style.display = 'none';
+      
+      document.getElementById('purchaseModal').classList.add('active');
+    }
+
+    function closePurchaseModal() {
+      document.getElementById('purchaseModal').classList.remove('active');
+    }
+
+    function proceedToPayment() {
+      document.getElementById('purchaseStep1').style.display = 'none';
+      document.getElementById('purchaseStep2').style.display = 'block';
+    }
+
+    function backToSummary() {
+      document.getElementById('purchaseStep1').style.display = 'block';
+      document.getElementById('purchaseStep2').style.display = 'none';
+    }
+
+    async function completePurchase() {
+      // Show loading
+      document.getElementById('purchaseStep2').style.display = 'none';
+      document.getElementById('purchaseLoading').style.display = 'flex';
+      
+      // Simulate processing time
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Make actual purchase
+      const res = await fetch('/api/purchases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ book_id: currentBookId })
+      });
+      
+      document.getElementById('purchaseLoading').style.display = 'none';
+      
+      if (res.ok) {
+        document.getElementById('receiptNumber').textContent = 'LIB-' + Date.now().toString().slice(-8);
+        document.getElementById('purchaseStep3').style.display = 'block';
+        loadBooks(); // Refresh to show updated status
+      } else {
+        const data = await res.json();
+        alert(data.message || 'Purchase failed');
+        document.getElementById('purchaseStep2').style.display = 'block';
+      }
+    }
+
+    function leaveReview() {
+      closePurchaseModal();
+      viewBook(currentBookId);
+    }
+
+    // Payment method selection
+    document.querySelectorAll('.payment-option input').forEach(input => {
+      input.addEventListener('change', function() {
+        document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+        this.closest('.payment-option').classList.add('selected');
+        
+        // Show/hide card form
+        document.getElementById('cardForm').style.display = this.value === 'card' ? 'block' : 'none';
+      });
+    });
+
+    // View Book Details
+    async function viewBook(id) {
+      currentBookId = id;
+      const book = allBooks.find(b => b.id === id);
+      if (!book) return;
+
+      document.getElementById('detailsTitle').textContent = book.title;
+      document.getElementById('bookDetails').innerHTML = `
+        <p><strong>Author/Publisher:</strong> ${book.author || 'Unknown'}</p>
+        <p><strong>Category:</strong> ${book.category || 'General'}</p>
+        <p><strong>ISBN:</strong> ${book.isbn || 'N/A'}</p>
+        <p><strong>Language:</strong> ${book.language || 'English'}</p>
+        <p><strong>Pages:</strong> ${book.pages || 'N/A'}</p>
+        <p><strong>Year:</strong> ${book.year || 'N/A'}</p>
+        <p><strong>Price:</strong> $${(book.price || 0).toFixed(2)}</p>
+        <p><strong>Status:</strong> <span class="status status-${book.status === 'Available' ? 'active' : 'inactive'}">${book.status || 'Available'}</span></p>
+        <p><strong>Description:</strong> ${book.description || 'No description available'}</p>
+      `;
+
+      // Load reviews
+      const reviewsRes = await fetch(`/api/reviews/${id}`);
+      const reviews = await reviewsRes.json();
+      
+      const reviewsList = document.getElementById('reviewsList');
+      if (reviews.length === 0) {
+        reviewsList.innerHTML = '<p class="no-reviews">No reviews yet. Be the first to review!</p>';
+      } else {
+        reviewsList.innerHTML = reviews.map(r => `
+          <div class="review-card">
+            <div class="review-header">
+              <div class="reviewer-info">
+                <span class="reviewer-avatar">👤</span>
+                <strong>${r.full_name}</strong>
+              </div>
+              <div class="review-rating">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+            </div>
+            <p class="review-text">${r.comment || 'No comment'}</p>
+            <small class="review-date">${new Date(r.created_at).toLocaleDateString()}</small>
+          </div>
+        `).join('');
+      }
+
+      // Check if user can review
+      const purchasesRes = await fetch('/api/purchases');
+      const purchases = await purchasesRes.json();
+      const hasPurchased = purchases.some(p => p.book_id === id);
+      
+      document.getElementById('addReviewForm').style.display = hasPurchased ? 'block' : 'none';
+      document.getElementById('purchasePrompt').style.display = hasPurchased ? 'none' : 'block';
+
+      // Reset star rating
+      selectedRating = 0;
+      document.querySelectorAll('#starRating span').forEach(star => star.classList.remove('active'));
+
+      document.getElementById('detailsModal').classList.add('active');
+    }
+
+    function closeDetailsModal() {
+      document.getElementById('detailsModal').classList.remove('active');
+    }
+
+    // Star rating interaction
+    document.getElementById('starRating').addEventListener('click', (e) => {
+      if (e.target.dataset.rating) {
+        selectedRating = parseInt(e.target.dataset.rating);
+        document.querySelectorAll('#starRating span').forEach((star, i) => {
+          star.classList.toggle('active', i < selectedRating);
+        });
+      }
+    });
+
+    async function submitReview() {
+      if (selectedRating === 0) {
+        alert('Please select a rating');
+        return;
+      }
+      const comment = document.getElementById('reviewComment').value;
+      
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ book_id: currentBookId, rating: selectedRating, comment })
+      });
+
+      if (res.ok) {
+        document.getElementById('reviewComment').value = '';
+        selectedRating = 0;
+        viewBook(currentBookId); // Refresh reviews
+      } else {
+        const data = await res.json();
+        alert(data.message);
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    });
+
+    checkAuth();
   </script>
 </body>
 </html>

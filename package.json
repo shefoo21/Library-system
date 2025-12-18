@@ -8,9 +8,21 @@
     "dev": "node server.js"
   },
   "dependencies": {
-    "express": "^4.18.2",
+    "express": "^4.22.1",
+    "express-session": "^1.17.3",
     "mssql": "^10.0.2",
-    "multer": "^1.4.5-lts.1",
-    "express-session": "^1.17.3"
-  }
+    "multer": "^1.4.5-lts.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shefoo21/DataBase.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/shefoo21/DataBase/issues"
+  },
+  "homepage": "https://github.com/shefoo21/DataBase#readme"
 }

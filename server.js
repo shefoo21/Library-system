@@ -7,24 +7,33 @@ const sql = require('mssql');
 const app = express();
 const PORT = 3000;
 
-// MSSQL Configuration - Update these with your credentials
-const dbConfig = {
-  user: 'sa',
-  password: 'your_password',  // Change this to your SQL Server password
-  server: 'localhost',
-  database: 'Library_System',
+// ================= DB CONFIG =================
+
+const config = {
+  server: "localhost",
+  database: "Library_System", // change to your DB name
   options: {
-    encrypt: false,
     trustServerCertificate: true
+  },
+  authentication: {
+    type: "ntlm",
+    options: {
+      domain: "",
+      userName: "",
+      password: ""
+    }
   }
 };
 
-let pool;
+sql.connect(config)
+  .then(() => console.log("✅ Connected using Windows Authentication"))
+  .catch(err => console.error("❌ DB Error:", err));
+let pool;
 
 // Initialize database connection
 async function initDB() {
   try {
-    pool = await sql.connect(dbConfig);
+    pool = await sql.connect(dbConfig);  // ← ADD THIS LINE
     console.log('✅ Connected to SQL Server');
     
     // Create additional tables for our web app (Users for login, Purchases, Reviews)
